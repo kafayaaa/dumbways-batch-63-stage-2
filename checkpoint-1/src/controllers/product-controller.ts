@@ -38,6 +38,7 @@ export const createProduct = async (req: Request, res: Response) => {
         name,
         price: parseFloat(price),
         stock: parseInt(stock),
+        supplier: { connect: { id: 1 } },
       },
     });
     res.status(201).json({ message: "Product created", data: product });

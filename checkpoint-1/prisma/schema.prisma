@@ -11,17 +11,20 @@ model User {
   id        Int      @id @default(autoincrement())
   name      String?
   email     String   @unique
-  createdAt DateTime @default(now())
+  point     Int      @default(0)
   orders     Order[]
+  createdAt DateTime @default(now())
 }
 
 model Product {
   id          Int      @id @default(autoincrement())
   name        String
   price       Float
+  supplierId  Int
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
   stock       Int
-  createdAt   DateTime @default(now())
   orders      Order[]
+  createdAt   DateTime @default(now())
 }
 
 model Order {
@@ -32,5 +35,13 @@ model Order {
   productId  Int
   quantity   Int
   orderDate  DateTime @default(now())
+}
+
+model Supplier {
+  id        Int       @id @default(autoincrement())
+  name      String
+  products  Product[]
+  stocks    Int
+  createdAt DateTime  @default(now())
 }
 
