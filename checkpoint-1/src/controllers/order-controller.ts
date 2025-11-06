@@ -1,46 +1,95 @@
 import { Request, Response } from "express";
 import { orders, Order } from "../models/order-model";
 import { products } from "../models/product-model";
+import { PrismaClient, Prisma } from "@prisma/client";
+
+const prisma = new PrismaClient();
 
 export const getOrders = (req: Request, res: Response) => {
   res.json(orders);
 };
 
-export const createOrder = (req: Request, res: Response) => {
-  const { productId, quantity } = req.body;
-  const product = products.find((p) => p.id === productId);
-  if (product) {
-    const newOrder: Order = {
-      id: orders.length + 1,
-      productId,
-      quantity,
-      totalPrice: product.price * quantity,
-    };
-    orders.push(newOrder);
-    res.status(201).json(newOrder);
+export const getOrdersSummary = async (req: Request, res: Response) => {
+  const { groupBy, order, limit, offset } = req.query;
+
+  try {
+    const validFields: Prisma.OrderScalarFieldEnum[] = [
+      "id",
+      "userId",
+      "productId",
+      "quantity",
+      "orderDate",
+    ];
+
+    if (!groupBy || !validFields.includes(groupBy as any)) {
+      return res.status(400).json({
+        error:
+          "Invalid 'groupBy'. Allowed values: id, userId, productId, quantity, orderDate",
+      });
+    }
+
+    const field = groupBy as Prisma.OrderScalarFieldEnum;
+    const sort = order === "desc" ? "desc" : "asc";
+
+    const orders = await prisma.order.groupBy({
+      by: [field],
+      orderBy: [{ [field]: sort }],
+      take: limit ? Number(limit) : undefined,
+      skip: offset ? Number(offset) : undefined,
+      _count: { _all: true },
+    } as any);
+
+    const total = await prisma.order.count();
+
+    res.status(200).json({
+      message: "Succeeded to fetch grouped orders",
+      data: orders,
+      total,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch orders" });
   }
 };
 
-export const updateOrder = (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { productId, quantity } = req.body;
-  const order = orders.find((o) => o.id === parseInt(id));
-  const product = products.find((p) => p.id === productId);
-  if (order && product) {
-    order.productId = productId;
-    order.quantity = quantity;
-    order.totalPrice = product.price * quantity;
-    res.json({ message: "Order updated", updatedData: order });
-  } else {
-    res.status(404).json({ message: "Order or Product not found" });
+export const createOrder = async (req: Request, res: Response) => {
+  const { userId, productId, quantity } = req.body;
+  try {
+    const order = await prisma.order.create({
+      data: {
+        userId,
+        productId,
+        quantity: parseInt(quantity),
+      },
+    });
+    res.status(201).json({ message: "Order created", data: order });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to create order" });
   }
 };
 
-export const deleteOrder = (req: Request, res: Response) => {
+export const updateOrder = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const orderIndex = orders.findIndex((o) => o.id === parseInt(id));
-  if (orderIndex !== -1) {
-    orders.splice(orderIndex, 1);
-    res.json({ message: "Order deleted" });
+  const { userId, productId, quantity } = req.body;
+  try {
+    const updateOrder = await prisma.order.update({
+      where: { id: parseInt(id) },
+      data: { userId, productId, quantity: parseInt(quantity) },
+    });
+    res.status(200).json({ message: "Order updated", data: updateOrder });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update order" });
+  }
+};
+
+export const deleteOrder = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const deleteOrder = await prisma.order.delete({
+      where: { id: parseInt(id) },
+    });
+    res.status(200).json({ message: "Order deleted", data: deleteOrder });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to delete order" });
   }
 };

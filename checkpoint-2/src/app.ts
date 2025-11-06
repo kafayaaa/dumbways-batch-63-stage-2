@@ -6,8 +6,8 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json());
-app.use("/api/user", userRouter);
-app.use("/api/post", postRouter);
+app.use("/api/v1/user", userRouter);
+app.use("/api/v1/post", postRouter);
 
 app.listen(process.env.PORT, () => {
   console.log(`Server is running on http://localhost:${process.env.PORT}`);

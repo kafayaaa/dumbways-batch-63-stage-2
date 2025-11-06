@@ -9,17 +9,34 @@ datasource db {
 
 model User {
   id        Int      @id @default(autoincrement())
-  username      String
+  name    String?
+  email   String   @unique
   createdAt DateTime @default(now())
 
   post Post[]
 }
 
+model Category {
+  id    Int     @id @default(autoincrement())
+  name  String
+ posts Post[]  @relation("PostCategories")
+}
+
 model Post {
   id        Int      @id @default(autoincrement())
-  title     String
-  content   String
   author    User     @relation(fields: [authorId], references: [id])
   authorId  Int
+  title     String
+  content   String
+  categories Category[] @relation("PostCategories")
+   comments   Comment[]
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  post      Post     @relation(fields: [postId], references: [id])
+  postId    Int
   createdAt DateTime @default(now())
 }

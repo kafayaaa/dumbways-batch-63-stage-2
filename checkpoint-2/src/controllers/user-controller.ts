@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../connection/client";
+import { prisma } from "../prisma/client";
 
 export const getUsers = async (req: Request, res: Response) => {
   try {
@@ -11,11 +11,12 @@ export const getUsers = async (req: Request, res: Response) => {
 };
 
 export const createUser = async (req: Request, res: Response) => {
-  const { username } = req.body;
+  const { name, email } = req.body;
   try {
     const user = await prisma.user.create({
       data: {
-        username,
+        name,
+        email,
       },
     });
     res.status(201).json({ message: "User created", data: user });
@@ -26,12 +27,13 @@ export const createUser = async (req: Request, res: Response) => {
 
 export const updateUser = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const { username } = req.body;
+  const { name, email } = req.body;
   try {
     const user = await prisma.user.update({
       where: { id: parseInt(id) },
       data: {
-        username,
+        name,
+        email,
       },
     });
     res.status(200).json({ message: "User updated", data: user });
