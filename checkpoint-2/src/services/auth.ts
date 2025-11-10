@@ -7,11 +7,13 @@ export async function registerUser({
   email,
   password,
   role,
+  profile,
 }: {
   name: string;
   email: string;
   password: string;
   role?: string;
+  profile: string;
 }) {
   if (!email.match(/@/) || password.length < 6) {
     throw new Error("Invalid email or password");
@@ -24,6 +26,7 @@ export async function registerUser({
       email,
       password: hashed,
       role: role || "user",
+      profile,
     },
   });
   return user;
@@ -46,41 +49,6 @@ export async function loginUser({
   }
   const token = signToken({ id: user.id, role: user.role });
   return { ...user, token };
-}
-
-export async function registerSupplier({
-  username,
-  password,
-  role,
-  stocks,
-}: {
-  username: string;
-  password: string;
-  role: string;
-  stocks?: number;
-}) {
-  const existingSupplier = await prisma.supplier.findUnique({
-    where: { username },
-  });
-
-  if (existingSupplier) {
-    throw new Error("Username already exits!");
-  }
-
-  if (password.length < 6) {
-    throw new Error("Invalid password");
-  }
-
-  const hashed = await bcrypt.hash(password, 10);
-  const supplier = await prisma.supplier.create({
-    data: {
-      username,
-      password: hashed,
-      role: role,
-      stocks: stocks || 0,
-    },
-  });
-  return supplier;
 }
 
 export async function loginSupplier({

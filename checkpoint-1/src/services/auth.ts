@@ -7,11 +7,13 @@ export async function registerUser({
   email,
   password,
   role,
+  profile,
 }: {
   name: string;
   email: string;
   password: string;
   role?: string;
+  profile: string;
 }) {
   if (!email.match(/@/) || password.length < 6) {
     throw new Error("Invalid email or password");
@@ -24,6 +26,7 @@ export async function registerUser({
       email,
       password: hashed,
       role: role || "user",
+      profile,
     },
   });
   return user;

@@ -2,16 +2,10 @@ import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { prisma } from "../prisma/client";
-import {
-  registerUser,
-  loginUser,
-  registerSupplier,
-  loginSupplier,
-} from "../services/auth";
+import { registerUser, loginUser, loginSupplier } from "../services/auth";
 import {
   loginSchema,
   registerSchema,
-  supplierRegisterSchema,
   loginSupplierSchema,
 } from "../validation/auth";
 
@@ -21,8 +15,15 @@ export async function handleRegister(req: Request, res: Response) {
     if (error) {
       return res.status(400).json({ message: error.message });
     }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Profile image is required" });
+    }
+
     const { name, email, password, role } = req.body;
-    const user = await registerUser({ name, email, password, role });
+    const profile = req.file.filename;
+
+    const user = await registerUser({ name, email, password, role, profile });
     return res
       .status(201)
       .json({ message: "User registered successfully", user });
@@ -104,30 +105,6 @@ export async function handlePasswordReset(req: Request, res: Response) {
   res.status(200).json({ message: "Password successfully reset" });
 }
 
-export async function handleSupplierRegister(req: Request, res: Response) {
-  try {
-    const { error } = supplierRegisterSchema.validate(req.body);
-    if (error) {
-      return res.status(400).json({ message: error.message });
-    }
-    const { username, password, role, stocks } = req.body;
-    const supplier = await registerSupplier({
-      username,
-      password,
-      role,
-      stocks,
-    });
-    return res
-      .status(201)
-      .json({ message: "Supplier registered successfully", supplier });
-  } catch (error: any) {
-    if (error.message.includes("Username already exits")) {
-      return res.status(400).json({ message: error.message });
-    }
-    return res.status(500).json({ message: "Internal server error" });
-  }
-}
-
 export async function handleSupplierLogin(req: Request, res: Response) {
   try {
     const { error } = loginSupplierSchema.validate(req.body);
@@ -146,3 +123,18 @@ export async function handleSupplierLogin(req: Request, res: Response) {
     return res.status(500).json({ message: "Internal server error" });
   }
 }
+
+// export const handleProfile = (req: Request, res: Response) => {
+//   if (!req.session.user) {
+//     return res.status(401).json({ message: "Not logged in" });
+//   }
+//   res.status(200).json({ user: req.session.user });
+// };
+
+export const handleLogout = (req: Request, res: Response) => {
+  req.session.destroy((err) => {
+    if (err) return res.status(500).json({ message: "Logout failed" });
+    res.clearCookie("connect.sid");
+    res.status(200).json({ message: "Logout successful" });
+  });
+};

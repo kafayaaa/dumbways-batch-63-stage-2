@@ -4,11 +4,15 @@ import orderRouter from "./routes/order-route";
 import transferRouter from "./routes/transfer-points";
 import supplierRouter from "./routes/supplier-stocks";
 import authRouter from "./routes/auth";
+import corsMiddleware from "./middleware/cors";
+import sessionMiddleware from "./middleware/session";
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(corsMiddleware);
+app.use(sessionMiddleware);
 app.use("/api/v1/cart", productRouter);
 app.use("/api/v1/cart", orderRouter);
 app.use("/api/v1", transferRouter);

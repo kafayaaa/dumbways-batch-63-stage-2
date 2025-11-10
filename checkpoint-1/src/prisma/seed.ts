@@ -13,18 +13,21 @@ async function main() {
       {
         name: "Rizqi",
         email: "rizqi@example.com",
+        profile: "src/uploads/profile-icon.jpg",
         point: 10,
         password: "password1",
       },
       {
         name: "Kafa",
         email: "kafa@example.com",
+        profile: "src/uploads/profile-icon.jpg",
         point: 20,
         password: "password2",
       },
       {
         name: "Muntaqa",
         email: "muntaqa@example.com",
+        profile: "src/uploads/profile-icon.jpg",
         point: 30,
         password: "password3",
       },

@@ -13,6 +13,7 @@ model User {
   email     String   @unique
   password  String
   role      String   @default("user")
+  profile   String
   point     Int      @default(0)
   orders     Order[]
   passwordResetTokens PasswordResetToken[]
@@ -27,6 +28,7 @@ model Product {
   supplier    Supplier @relation(fields: [supplierId], references: [id])
   stock       Int
   orders      Order[]
+  image       String
   createdAt   DateTime @default(now())
 }
 
@@ -46,7 +48,7 @@ model Supplier {
   password  String
   role      String
   products  Product[]
-  stocks    Int       @default(0)
+  stocks    Int
   createdAt DateTime  @default(now())
 }
 

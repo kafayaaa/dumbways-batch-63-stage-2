@@ -5,17 +5,11 @@ export const registerSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().min(6).required(),
   role: Joi.string().required(),
+  profile: Joi.string().optional(),
 });
-
 export const loginSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().min(6).required(),
-});
-
-export const supplierRegisterSchema = Joi.object({
-  username: Joi.string().required(),
-  password: Joi.string().min(6).required(),
-  role: Joi.string().required(),
 });
 
 export const loginSupplierSchema = Joi.object({

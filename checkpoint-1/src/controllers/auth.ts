@@ -11,8 +11,15 @@ export async function handleRegister(req: Request, res: Response) {
     if (error) {
       return res.status(400).json({ message: error.message });
     }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Profile image is required" });
+    }
+
     const { name, email, password, role } = req.body;
-    const user = await registerUser({ name, email, password, role });
+    const profile = req.file.filename;
+
+    const user = await registerUser({ name, email, password, role, profile });
     return res
       .status(201)
       .json({ message: "User registered successfully", user });
